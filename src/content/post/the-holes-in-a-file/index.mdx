@@ -1,0 +1,45 @@
+---
+title: 'The holes in a file are full of zeroes'
+description: 'Two files can have the same bytes and the same checksum, yet one can take up four thousand times as much storage.'
+date: 2026-12-02
+tags: [filesystems, experiments]
+---
+
+I made a 16 MiB file with `HELLO` in the middle. It used 4 KiB of storage. Then I made a copy. Same length, same SHA-256, but the copy used the full 16 MiB.
+
+Neither size was wrong. One was how much a program could read. The other was how much the filesystem had actually allocated.
+
+## Five letters in the middle
+
+Here’s the experiment on Linux with GNU tools. Use a new scratch directory; these commands create or overwrite the named files.
+
+```sh
+truncate -s 16M sparse.bin
+printf 'HELLO' | dd of=sparse.bin bs=1 seek=8388608 conv=notrunc status=none
+cp --reflink=never --sparse=never sparse.bin full.bin
+sync sparse.bin full.bin
+cmp sparse.bin full.bin
+stat -c '%n: %s bytes, %b blocks of %B bytes' sparse.bin full.bin
+```
+
+`cmp` had nothing to say. This is what `stat` reported on Btrfs:
+
+| File | Length | Allocated |
+| :--- | ---: | ---: |
+| `sparse.bin` | 16,777,216 bytes | 4,096 bytes |
+| `full.bin` | 16,777,216 bytes | 16,777,216 bytes |
+
+[Extending a file with `truncate`](https://www.gnu.org/software/coreutils/manual/html_node/truncate-invocation.html) can leave a hole: a stretch of the file with no data blocks allocated. Read it and the filesystem supplies zeroes. In this run the five letters needed one 4 KiB block; the vast majority of the file needed no blocks at all. I had to tell [GNU `cp`](https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html) not to preserve holes or make a copy-on-write clone, so the second file would actually write the zeroes.
+
+## What a copy can forget
+
+I tried archiving the sparse file both ways, without compression:
+
+```sh
+tar -cf normal.tar sparse.bin
+tar --sparse -cf small.tar sparse.bin
+```
+
+The ordinary archive was 16,783,360 bytes. The sparse-aware one was 10,240 bytes. The latter wasn’t better at compressing zeroes. [GNU tar’s sparse format](https://www.gnu.org/software/tar/manual/html_chapter/Formats.html#Sparse-Formats) can record where the data belongs instead of storing all the intervening bytes.
+
+That’s the bit I find useful: a checksum can prove you got the same readable bytes back. It can’t tell you whether you got the holes back. If I’m moving a disk image or restoring one onto a nearly full drive, I want to check both.

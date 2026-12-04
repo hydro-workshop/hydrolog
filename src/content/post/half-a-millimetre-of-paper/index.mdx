@@ -1,0 +1,23 @@
+---
+title: 'The half millimetre between A4 and A5'
+description: 'Fold an A4 sheet in half and compare it with A5. The arithmetic leaves a sliver of paper that the size label leaves out.'
+date: 2026-12-05
+tags: [paper, standards, geometry]
+---
+
+Fold an A4 sheet so the two short edges meet. The result is usually described as A5, which is close enough for a booklet. At the dimensions printed on a ream, though, each half measures **148.5 × 210 mm**. A5 is **148 × 210 mm**. That half millimetre is my favourite bit of the whole system.
+
+## The fold gets a vote
+
+Take a sheet with a short side *s* and a long side *l*. Cut the long side in half and rotate one half. Its new short side is *l*/2 and its new long side is *s*. If the two shapes are to have the same proportions, then *l* / *s* must equal *s* / (*l*/2). That gives a long-to-short ratio of √2.
+
+That particular shape lets a layout survive a change of paper size. In the ideal geometry, reducing both dimensions to 70.71% gives you the next size down. There’s no need to squeeze the artwork in one direction or move a page break just because the sheet got smaller.
+
+## A copier has to pick a side
+
+The [ISO 216 size table](https://cdn.standards.iteh.ai/samples/36631/c0883203ea25445c9992bb09343620c5/ISO-216-2007.pdf#page=9) works in whole millimetres. I tried the fit with its nominal dimensions rather than the ideal ratio:
+
+- Scale by the long edges (210 ÷ 297) and the artwork still needs about **0.48 mm** more room across the short edge.
+- Scale by the short edges (148 ÷ 210) and the artwork fits, with about **0.69 mm** left over along the long edge.
+
+Those are calculations for edge-to-edge artwork, before printer margins or any variation in the cut sheet. You don’t need a ruler for an ordinary booklet. But if a border is meant to touch all four edges, this is why “fit” and “fill” can yield slightly different results even when both pages belong to the same paper family.
